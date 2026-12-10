@@ -26,11 +26,30 @@ const pruneStore = (now: number) => {
   }
 };
 
-export const getRequestClientIp = (request: Request) =>
-  request.headers.get('cf-connecting-ip')?.trim() ||
-  request.headers.get('x-real-ip')?.trim() ||
-  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-  'unknown';
+/**
+ * Client IP as reported by the reverse proxy in front of the app.
+ *
+ * Only headers the proxy overwrites can be trusted. Traefik (Dokploy) sets
+ * X-Real-Ip to the connecting address and appends it to X-Forwarded-For, so
+ * the default reads X-Real-Ip, then the last X-Forwarded-For entry. Clients
+ * control the first X-Forwarded-For entry and any CF-Connecting-IP header, so
+ * those are never used unless CLIENT_IP_HEADER names a header the proxy sets.
+ */
+export const getRequestClientIp = (
+  request: Pick<Request, 'headers'>,
+  configuredHeader = process.env.CLIENT_IP_HEADER,
+) => {
+  const header = configuredHeader?.trim().toLowerCase();
+  if (header) {
+    return request.headers.get(header)?.split(',').pop()?.trim() || 'unknown';
+  }
+
+  return (
+    request.headers.get('x-real-ip')?.trim() ||
+    request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
+    'unknown'
+  );
+};
 
 export const consumeRateLimit = (
   key: string,
