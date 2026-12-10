@@ -21,3 +21,20 @@ export const extractAdSensePublisherId = (snippet: unknown): string => {
 };
 
 export const isValidAdSenseSnippet = (snippet: unknown): boolean => Boolean(extractAdSensePublisherId(snippet));
+
+// Google's published certification authority ID for AdSense in ads.txt records.
+const GOOGLE_ADS_TXT_CERTIFICATION_ID = 'f08c47fec0942fa0';
+
+/**
+ * Build the ads.txt record that authorizes Google to sell this site's ad
+ * inventory for the configured publisher. Returns '' when no valid AdSense
+ * snippet is configured.
+ */
+export const buildAdsTxt = (snippet: unknown): string => {
+  const publisherId = extractAdSensePublisherId(snippet);
+  if (!publisherId) return '';
+
+  // ads.txt uses the bare "pub-" ID, without the "ca-" prefix of the ad client.
+  const sellerAccountId = publisherId.replace(/^ca-/, '');
+  return `google.com, ${sellerAccountId}, DIRECT, ${GOOGLE_ADS_TXT_CERTIFICATION_ID}\n`;
+};
