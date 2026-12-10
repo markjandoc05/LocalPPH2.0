@@ -1,3 +1,4 @@
+import "./load-env";
 import { db } from "./index";
 import * as schema from "./schema";
 import * as fs from "fs";

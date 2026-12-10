@@ -238,6 +238,16 @@ export const emailCampaignRecipients = pgTable('email_campaign_recipients', {
   emailIdx: index('email_campaign_recipients_email_idx').on(table.email),
 }));
 
+// People who opted out of marketing emails (Data Privacy Act right to object).
+// Keyed by lower-cased email so the opt-out holds even if the account changes.
+export const emailUnsubscribes = pgTable('email_unsubscribes', {
+  email: text('email').primaryKey(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+  // The campaign email the person unsubscribed from (for reference only).
+  campaignRecipientId: uuid('campaign_recipient_id'),
+  unsubscribedAt: timestamp('unsubscribed_at').defaultNow().notNull(),
+});
+
 export const listingRevisionReminders = pgTable('listing_revision_reminders', {
   id: uuid('id').defaultRandom().primaryKey(),
   businessId: uuid('business_id').references(() => businesses.id, { onDelete: 'cascade' }).notNull(),

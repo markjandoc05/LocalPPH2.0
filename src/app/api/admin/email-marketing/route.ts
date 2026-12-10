@@ -7,6 +7,13 @@ import { db } from "@/db";
 import { emailCampaignRecipients, emailCampaigns } from "@/db/schema";
 import { desc, eq, inArray } from "drizzle-orm";
 import { SITE_URL } from "@/lib/seo/metadata";
+import { getUnsubscribedEmails } from "@/lib/email/unsubscribe";
+import {
+  getMarketingFooterHtml,
+  getMarketingFooterText,
+  getUnsubscribeHeaders,
+  normalizeEmail,
+} from "@/lib/email/unsubscribe-links";
 
 const DEFAULT_SENDER = "support@localpages.ph";
 const DEFAULT_SENDER_NAME = "LocalPages.ph Team";
@@ -86,7 +93,7 @@ const getRecipientTemplateValues = (recipient: any) => ({
   create_listing_url: `${SITE_URL}/business/listings/new`,
 });
 
-const renderCampaignHtml = (message: string, trackingUrl: string, imageUrl?: string, imageAlt?: string) => {
+const renderCampaignHtml = (message: string, trackingUrl: string, recipientId: string, imageUrl?: string, imageAlt?: string) => {
   const htmlMessage = escapeHtml(message)
     .split(/\r?\n/)
     .map((line) => line || "&nbsp;")
@@ -104,6 +111,7 @@ const renderCampaignHtml = (message: string, trackingUrl: string, imageUrl?: str
     imageMarkup,
     htmlMessage,
     '</div>',
+    getMarketingFooterHtml(recipientId),
     `<img src="${trackingUrl}" width="1" height="1" alt="" style="width:1px;height:1px;opacity:0;overflow:hidden;border:0;outline:none;" />`,
   ].join("");
 };
@@ -213,6 +221,11 @@ const sendExistingCampaignRecipient = async (campaignId: string, recipientId: st
     return NextResponse.json({ error: "This recipient has already been sent." }, { status: 400 });
   }
 
+  const unsubscribed = await getUnsubscribedEmails([recipient.email]);
+  if (unsubscribed.has(normalizeEmail(recipient.email))) {
+    return NextResponse.json({ error: "This person unsubscribed from marketing emails." }, { status: 400 });
+  }
+
   const recipientName = recipient.name || recipient.email;
   const templateValues = getRecipientTemplateValues({
     firstName: recipientName?.split(/\s+/)[0] || "there",
@@ -227,10 +240,11 @@ const sendExistingCampaignRecipient = async (campaignId: string, recipientId: st
   const result = await sendEmailNotification({
     to: { email: recipient.email, name: recipient.name },
     subject: personalizedSubject,
-    text: personalizedMessage,
-    html: renderCampaignHtml(personalizedMessage, trackingUrl),
+    text: `${personalizedMessage}\n${getMarketingFooterText(recipient.id)}`,
+    html: renderCampaignHtml(personalizedMessage, trackingUrl, recipient.id),
     from: campaign.fromEmail,
     replyTo: campaign.replyToEmail,
+    headers: getUnsubscribeHeaders(recipient.id),
   });
 
   await db.update(emailCampaignRecipients)
@@ -338,10 +352,17 @@ export async function POST(req: NextRequest) {
           });
         }
       });
-    const recipients = Array.from(uniqueRecipients.values());
+    const matchedRecipients = Array.from(uniqueRecipients.values());
+    const unsubscribedEmails = await getUnsubscribedEmails(matchedRecipients.map((recipient) => recipient.email));
+    const recipients = matchedRecipients.filter((recipient) => !unsubscribedEmails.has(normalizeEmail(recipient.email)));
+    const skippedUnsubscribed = matchedRecipients.length - recipients.length;
 
     if (recipients.length === 0) {
-      return NextResponse.json({ error: "No active users with email addresses matched the selected recipients." }, { status: 400 });
+      return NextResponse.json({
+        error: skippedUnsubscribed > 0
+          ? "Everyone who matched the selected recipients has unsubscribed from marketing emails."
+          : "No active users with email addresses matched the selected recipients.",
+      }, { status: 400 });
     }
 
     let campaign;
@@ -396,17 +417,18 @@ export async function POST(req: NextRequest) {
       const templateValues = getRecipientTemplateValues(recipient);
       const personalizedSubject = renderPersonalizedTemplate(subject, templateValues);
       const personalizedMessage = renderPersonalizedTemplate(message, templateValues);
-      const personalizedText = imageUrl
+      const personalizedText = `${imageUrl
         ? `${personalizedMessage}\n\nCampaign image: ${imageUrl}`
-        : personalizedMessage;
+        : personalizedMessage}\n${getMarketingFooterText(recipientRow.id)}`;
       const trackingUrl = `${SITE_URL}/api/email/open/${recipientRow.id}.gif`;
       const result = await sendEmailNotification({
         to: { email: recipientRow.email, name: recipientRow.name },
         subject: personalizedSubject,
         text: personalizedText,
-        html: renderCampaignHtml(personalizedMessage, trackingUrl, imageUrl, imageAlt),
+        html: renderCampaignHtml(personalizedMessage, trackingUrl, recipientRow.id, imageUrl, imageAlt),
         from: formatSender(fromName, DEFAULT_SENDER),
         replyTo: formatSender("LocalPages.ph Support", DEFAULT_SENDER),
+        headers: getUnsubscribeHeaders(recipientRow.id),
       });
 
       await db.update(emailCampaignRecipients)
@@ -444,6 +466,7 @@ export async function POST(req: NextRequest) {
       sent,
       failed,
       total: results.length,
+      skippedUnsubscribed,
       campaignId: campaign.id,
       from: formatSender(fromName, DEFAULT_SENDER),
       replyTo: formatSender("LocalPages.ph Support", DEFAULT_SENDER),

@@ -296,7 +296,7 @@ export default function EmailMarketingPage() {
 
       setStatus({
         type: data.failed > 0 ? 'error' : 'success',
-        message: `Campaign finished. Sent: ${data.sent}. Failed: ${data.failed}. Opens will appear in the campaign report when recipients load images.`,
+        message: `Campaign finished. Sent: ${data.sent}. Failed: ${data.failed}.${data.skippedUnsubscribed > 0 ? ` Skipped (unsubscribed): ${data.skippedUnsubscribed}.` : ''} Opens will appear in the campaign report when recipients load images.`,
       });
       await loadMarketingData();
     } catch (error: any) {

@@ -80,6 +80,7 @@ const sections = [
     body: [
       'Subject to the Data Privacy Act of 2012 and its rules, you may have the right to be informed, object to processing, access your personal data, request correction of inaccurate data, request erasure or blocking, withdraw consent where processing is based on consent, request data portability where applicable, and seek damages for violations of your privacy rights.',
       'To exercise these rights, contact us at support@localpages.ph. We may need to verify your identity and the account, listing, or data involved before acting on a request.',
+      'Marketing emails: every promotional email from LocalPages.ph includes an unsubscribe link. Once you unsubscribe, we stop sending you marketing emails. You may also unsubscribe by emailing support@localpages.ph. We will still send notices that are necessary for your account and listings.',
     ],
   },
   {

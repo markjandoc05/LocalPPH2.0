@@ -1,4 +1,5 @@
 import { defineConfig } from "drizzle-kit";
+import "./load-env";
 
 const connectionString = process.env.NODE_ENV === 'production'
   ? process.env.DATABASE_URL

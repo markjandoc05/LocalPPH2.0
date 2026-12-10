@@ -4,12 +4,12 @@ const isDevelopment = process.env.NODE_ENV === 'development';
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''} https://apis.google.com https://www.googletagmanager.com https://www.clarity.ms https://connect.facebook.net https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net`,
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''} https://apis.google.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://googleads.g.doubleclick.net https://*.adtrafficquality.google`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://lh3.googleusercontent.com https://picsum.photos https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.facebook.com https://*.clarity.ms https://*.googlesyndication.com https://*.doubleclick.net",
+  "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://lh3.googleusercontent.com https://picsum.photos https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.facebook.com https://*.clarity.ms https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google.com",
   "font-src 'self' data:",
-  `connect-src 'self'${isDevelopment ? ' ws: wss:' : ''} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://*.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://www.facebook.com https://graph.facebook.com https://*.googlesyndication.com https://*.doubleclick.net`,
-  "frame-src 'self' https://accounts.google.com https://localpph-2026.firebaseapp.com https://www.google.com https://maps.google.com https://*.googlesyndication.com https://*.doubleclick.net",
+  `connect-src 'self'${isDevelopment ? ' ws: wss:' : ''} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://*.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://www.facebook.com https://graph.facebook.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google`,
+  "frame-src 'self' https://accounts.google.com https://localpph-2026.firebaseapp.com https://www.google.com https://maps.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google",
   "worker-src 'self' blob:",
   "media-src 'self' blob: https://firebasestorage.googleapis.com",
   "object-src 'none'",
