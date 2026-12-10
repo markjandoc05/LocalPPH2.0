@@ -10,6 +10,7 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 import ts from 'typescript';
 import * as schema from '../../db/schema';
 import * as roles from './roles';
+import * as unsubscribeLinks from '../email/unsubscribe-links';
 
 const privateMarker = 'SYNTHETIC_DEPENDENCY_SECRET';
 const businessId = '11111111-1111-4111-8111-111111111111';
@@ -112,6 +113,8 @@ const loadEndpoint = (endpoint: Endpoint, scenario: Scenario = {}) => {
       invalidatePublicBusinessCache: () => { effects.cache++; }, invalidatePublicDirectoryCache: () => { effects.cache++; },
     },
     '@/lib/seo/metadata': { SITE_URL: 'https://synthetic.invalid' },
+    '@/lib/email/unsubscribe': { getUnsubscribedEmails: async () => new Set<string>() },
+    '@/lib/email/unsubscribe-links': unsubscribeLinks,
   };
   const loadModule = (relativePath: string): Record<string, unknown> => {
     if (modules.has(relativePath)) return modules.get(relativePath)!;

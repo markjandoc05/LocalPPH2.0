@@ -459,7 +459,7 @@ export const databaseProvider: DataProvider = {
         }
       }
 
-      console.log("Updating user:", variables.id, "Set fields:", setFields);
+      // Do not log setFields: it contains personal details (name, phone, email).
       const res = await db.update(users)
         .set(setFields)
         .where(eq(users.id, variables.id))

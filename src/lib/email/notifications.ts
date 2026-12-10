@@ -15,6 +15,7 @@ type SendEmailInput = {
   html?: string;
   from?: string;
   replyTo?: string;
+  headers?: Record<string, string>;
 };
 
 type TemplateKey = keyof typeof DEFAULT_EMAIL_TEMPLATES;
@@ -173,7 +174,7 @@ const getTransporter = async () => {
   return transporter;
 };
 
-export const sendEmailNotification = async ({ to, subject, text, html, from, replyTo }: SendEmailInput): Promise<EmailNotificationResult> => {
+export const sendEmailNotification = async ({ to, subject, text, html, from, replyTo, headers }: SendEmailInput): Promise<EmailNotificationResult> => {
   const mailer = await getTransporter();
   const config = await getSmtpConfig();
   const recipients = (Array.isArray(to) ? to : [to])
@@ -208,6 +209,7 @@ export const sendEmailNotification = async ({ to, subject, text, html, from, rep
     text,
     html: html || textToHtml(text),
     replyTo,
+    ...(headers ? { headers } : {}),
   };
 
   try {
@@ -225,9 +227,10 @@ export const sendEmailNotification = async ({ to, subject, text, html, from, rep
       };
     }
 
+    // Log counts, not addresses: server logs must not collect recipients' emails.
     console.info('Email notification accepted by SMTP.', {
-      accepted,
-      rejected,
+      accepted: accepted.length,
+      rejected: rejected.length,
       messageId: info.messageId,
     });
 

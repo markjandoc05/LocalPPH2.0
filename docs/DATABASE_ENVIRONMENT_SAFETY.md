@@ -29,6 +29,21 @@ The application detects the `NODE_ENV`. If `NODE_ENV` is not `production`, the a
 2. Do NOT add `DATABASE_URL` to your local `.env` file.
 3. Use the provided safe scripts in `package.json`.
 
+The production database has no public port, so development always uses a local database. One-time setup on macOS:
+
+```bash
+brew services start postgresql@17
+createdb localpages_dev
+```
+
+Then put `DEVELOPMENT_DATABASE_URL="postgresql://<your-mac-username>@localhost:5432/localpages_dev"` in `.env.local` (no `DATABASE_URL`, no `ALLOW_SAME_DATABASE`), and run:
+
+```bash
+npm run db:dev:migrate && npm run db:dev:seed
+```
+
+The DB scripts load `.env.local` themselves (`src/db/load-env.ts`).
+
 ### Scripts
 - **Safe Development**: Use `npm run db:dev:migrate` or `npm run db:dev:seed`.
 - **Production**: Use `npm run db:prod:migrate` (requires explicit caution). See "Migrations" below for where to run it.
