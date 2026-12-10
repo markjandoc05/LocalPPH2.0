@@ -31,8 +31,8 @@
     "firebase": "^12.16.0",
     "firebase-admin": "^14.2.0",
     "lucide-react": "^1.21.0",
-    "next": "^16.2.12",
-    "nodemailer": "^9.0.3",
+    "next": "^16.5.1",
+    "nodemailer": "^10.6.6",
     "papaparse": "^5.5.4",
     "pg": "^8.22.0",
     "react": "19.2.4",
@@ -40,7 +40,7 @@
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
-    "@next/env": "^16.2.12",
+    "@next/env": "^16.5.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.1",
@@ -50,7 +50,7 @@
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.12",
+    "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4",
     "tsx": "^4.22.5",
     "typescript": "^5"
@@ -58,11 +58,14 @@
   "overrides": {
     "next": {
       "postcss": "8.5.23",
-      "sharp": "0.35.3"
+      "sharp": "0.35.6"
     },
     "@google-cloud/storage": {
-      "fast-xml-parser": "5.10.1"
+      "fast-xml-parser": "5.12.1"
     },
-    "protobufjs": "7.6.5"
+    "protobufjs": "7.6.6",
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    }
   }
 }

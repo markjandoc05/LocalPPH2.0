@@ -1850,7 +1850,8 @@ export const databaseProvider: DataProvider = {
     
     const res = await db.query.businesses.findFirst({
       where: and(
-        ilike(businesses.slug, variables.slug),
+        // Case-insensitive exact match: escape LIKE wildcards so /business/% cannot match a listing.
+        ilike(businesses.slug, variables.slug.replace(/[\\%_]/g, '\\$&')),
         eq(businesses.status, 'APPROVED')
       ),
       with: {
